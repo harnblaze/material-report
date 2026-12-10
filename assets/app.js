@@ -18,10 +18,13 @@ const DEFAULT_SETTINGS = {
   dept: 'РСЦ',
   company: 'ООО "РК-Гранд"',
   approverRole: 'Начальник РСЦ',
-  approver: 'А.Р.Минигулов',
-  foreman: 'Емельянов  Д.В.',
-  storekeeper: 'Агафонова О.В.',
+  approver: '',
+  foreman: '',
+  storekeeper: '',
 };
+
+// До версии 2 в настройках по умолчанию были ФИО — при обновлении очищаем их из сохранённых данных.
+const SETTINGS_VERSION = 2;
 
 const DEFAULT_WORKSHOPS = [
   'Заводоуправление',
@@ -89,6 +92,7 @@ function save() {
       sourceName: state.sourceName,
       workshopSeq,
       materialSeq,
+      version: SETTINGS_VERSION,
     }));
   } catch (e) {
     console.warn('save failed', e);
@@ -101,6 +105,11 @@ function load() {
     if (!raw) return false;
     const d = JSON.parse(raw);
     state.settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}) };
+    if ((d.version || 1) < SETTINGS_VERSION) {
+      state.settings.approver = '';
+      state.settings.foreman = '';
+      state.settings.storekeeper = '';
+    }
     state.workshops = d.workshops || [];
     state.materials = d.materials || [];
     state.allocations = d.allocations || {};
@@ -614,9 +623,9 @@ async function buildWorkbook() {
   ws.getRow(footRow).height = 66.75;
   ws.getRow(footRow + 1).height = 68.25;
   put(footRow, 2, ' Прораб  ' + s.dept + ':', { italic: true, align: 'center' });
-  put(footRow, 5, '                  ' + s.foreman, { italic: true, align: 'center' });
+  put(footRow, 5, s.foreman ? '                  ' + s.foreman : '_______________________', { italic: true, align: 'center' });
   put(footRow + 1, 2, 'Кладовщик ' + s.dept + ':', { italic: true, align: 'center' });
-  put(footRow + 1, 5, '                  ' + s.storekeeper, { italic: true, align: 'center' });
+  put(footRow + 1, 5, s.storekeeper ? '                  ' + s.storekeeper : '_______________________', { italic: true, align: 'center' });
 
   // ---- печать
   ws.pageSetup = {
