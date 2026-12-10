@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Материальный отчёт РСЦ</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">М</span>
+    <div>
+      <div class="brand-title">Материальный отчёт</div>
+      <div class="brand-sub" id="monthLabel">месяц не выбран</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn ghost" id="btnDemo" title="Заполнить демонстрационными данными">Демо</button>
+    <div class="menu-wrap">
+      <button class="btn ghost" id="btnProject">Проект ▾</button>
+      <div class="menu" id="projectMenu" hidden>
+        <button data-proj="save">Сохранить в файл</button>
+        <button data-proj="open">Открыть из файла</button>
+      </div>
+    </div>
+    <button class="btn ghost" id="btnSettings">Настройки</button>
+    <button class="btn primary" id="btnImport">Загрузить оборотку</button>
+  </div>
+</header>
+
+<div class="subbar">
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Поиск по наименованию" autocomplete="off">
+  </div>
+  <div class="segmented" id="filters">
+    <button class="seg-item active" data-filter="all">Все</button>
+    <button class="seg-item" data-filter="todo">Не распределено</button>
+    <button class="seg-item" data-filter="done">Распределено</button>
+  </div>
+  <div class="progress" id="progress">
+    <div class="progress-text">—</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+  <button class="btn accent" id="btnReport" disabled>Отчёт</button>
+</div>
+
+<main class="layout">
+  <section class="content">
+    <div class="empty" id="emptyState">
+      <div class="empty-card">
+        <div class="empty-icon">⇪</div>
+        <h1>Загрузите оборотку</h1>
+        <p>Файл «Оборотно-сальдовая ведомость по счету 10» из 1С в формате .xls или .xlsx.<br>
+           Материалы и остатки подтянутся автоматически.</p>
+        <button class="btn primary" id="btnImport2">Выбрать файл</button>
+        <div class="empty-hint">или перетащите файл в окно</div>
+      </div>
+    </div>
+
+    <div class="table-wrap" id="tableWrap" hidden>
+      <table class="materials">
+        <thead>
+          <tr>
+            <th class="col-name">Материал</th>
+            <th class="col-unit">Ед.</th>
+            <th class="col-num">Остаток</th>
+            <th class="col-dist">Распределено по цехам</th>
+            <th class="col-num">Осталось</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="table-empty" id="tableEmpty" hidden>Ничего не найдено</div>
+    </div>
+  </section>
+
+  <aside class="sidebar">
+    <div class="panel">
+      <div class="panel-title">Сводка по цехам</div>
+      <div id="summary" class="summary"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Подсказка</div>
+      <p class="hint-text">Нажмите на строку материала, чтобы распределить его по цехам.
+        Один материал можно разнести на несколько цехов — сумма не может превысить остаток.</p>
+    </div>
+  </aside>
+</main>
+
+<input type="file" id="fileInput" accept=".xls,.xlsx" hidden>
+
+<!-- Модальное окно отчёта -->
+<div class="modal" id="reportModal" hidden>
+  <div class="modal-bar">
+    <div class="modal-title">Предпросмотр отчёта</div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="btnCloseReport">Закрыть</button>
+      <button class="btn ghost" id="btnPrint">Печать</button>
+      <button class="btn primary" id="btnExport">Скачать .xlsx</button>
+    </div>
+  </div>
+  <div class="modal-body">
+    <div class="paper" id="reportPaper"></div>
+  </div>
+</div>
+
+<!-- Настройки -->
+<div class="modal" id="settingsModal" hidden>
+  <div class="modal-bar">
+    <div class="modal-title">Настройки отчёта</div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="btnCloseSettings">Закрыть</button>
+      <button class="btn primary" id="btnSaveSettings">Сохранить</button>
+    </div>
+  </div>
+  <div class="modal-body">
+    <div class="settings-grid">
+      <label>Месяц
+        <select id="setMonth"></select>
+      </label>
+      <label>Год
+        <input id="setYear" type="number" min="2020" max="2100">
+      </label>
+      <label>Подразделение (в шапке)
+        <input id="setDept" type="text">
+      </label>
+      <label>Организация
+        <input id="setCompany" type="text">
+      </label>
+      <label>Утверждающий (должность)
+        <input id="setApproverRole" type="text">
+      </label>
+      <label>Утверждающий (ФИО)
+        <input id="setApprover" type="text">
+      </label>
+      <label>Прораб
+        <input id="setForeman" type="text">
+      </label>
+      <label>Кладовщик
+        <input id="setStorekeeper" type="text">
+      </label>
+    </div>
+    <div class="panel-title" style="margin-top:22px">Цеха</div>
+    <p class="hint-text">Порядок строк — порядок разделов в отчёте. Название можно менять.</p>
+    <div id="workshopList" class="workshop-list"></div>
+    <button class="btn ghost small" id="btnAddWorkshop">+ Добавить цех</button>
+    <div class="panel-title" style="margin-top:26px">Данные</div>
+    <div class="data-actions">
+      <button class="btn ghost small" id="btnSaveProject">Сохранить проект в файл</button>
+      <button class="btn ghost small" id="btnOpenProject">Открыть проект из файла</button>
+      <button class="btn danger small" id="btnReset">Очистить всё</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="assets/vendor/xlsx.full.min.js"></script>
+<script src="assets/vendor/exceljs.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
