@@ -67,21 +67,6 @@ button, input, select { font: inherit; color: inherit; }
 .btn.danger { color: var(--danger); border-color: #f0c8c4; }
 .btn.small { padding: 6px 10px; font-size: 13px; }
 
-.menu-wrap { position: relative; }
-.menu {
-  position: absolute; right: 0; top: calc(100% + 6px);
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: 9px; box-shadow: var(--shadow);
-  padding: 5px; min-width: 200px; z-index: 40;
-}
-.menu[hidden] { display: none; }
-.menu button {
-  display: block; width: 100%; text-align: left;
-  border: 0; background: transparent; padding: 8px 10px;
-  border-radius: 6px; cursor: pointer; font-size: 13px;
-}
-.menu button:hover { background: #f2f5f9; }
-
 /* ---------- subbar ---------- */
 .subbar {
   display: flex; align-items: center; gap: 14px;

@@ -931,26 +931,6 @@ function bind() {
     renderSummary();
   });
 
-  // меню «Проект»
-  const projectMenu = $('#projectMenu');
-  $('#btnProject').addEventListener('click', (e) => {
-    e.stopPropagation();
-    projectMenu.hidden = !projectMenu.hidden;
-  });
-  projectMenu.addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-proj]');
-    if (!b) return;
-    projectMenu.hidden = true;
-    if (b.dataset.proj === 'save') downloadJson();
-    else {
-      const inp = document.createElement('input');
-      inp.type = 'file'; inp.accept = '.json';
-      inp.onchange = () => { if (inp.files[0]) openProject(inp.files[0]); };
-      inp.click();
-    }
-  });
-  document.addEventListener('click', () => { projectMenu.hidden = true; });
-
   $('#btnSaveProject').addEventListener('click', downloadJson);
   $('#btnOpenProject').addEventListener('click', () => {
     const inp = document.createElement('input');
@@ -963,7 +943,12 @@ function bind() {
     localStorage.removeItem(STORAGE_KEY);
     location.reload();
   });
-  $('#btnDemo').addEventListener('click', loadDemo);
+  $('#btnDemo').addEventListener('click', () => {
+    if (state.materials.length &&
+        !confirm('Демо-данные заменят текущие материалы и распределение. Продолжить?')) return;
+    loadDemo();
+    $('#settingsModal').hidden = true;
+  });
 }
 
 /* --------------------------------------------------------------------- init */
