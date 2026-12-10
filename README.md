@@ -59,6 +59,10 @@
 index.html
 assets/app.css
 assets/app.js
+assets/favicon-32.png       ← иконка вкладки
+assets/favicon-16.png
+assets/apple-touch-icon.png ← иконка для «на экран Домой» на iOS
+assets/icon-512.png
 assets/vendor/xlsx.full.min.js
 assets/vendor/exceljs.min.js
 ```
