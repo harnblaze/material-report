@@ -715,13 +715,17 @@ function openSettings() {
   $('#settingsModal').hidden = false;
 }
 
-function renderWorkshopList() {
+function renderWorkshopList(focusId) {
   const box = $('#workshopList');
   box.innerHTML = state.workshops.map((w, i) => `
     <div class="workshop-item">
-      <input type="text" value="${escapeHtml(w.name)}" data-ws="${w.id}" data-i="${i}">
+      <input type="text" value="${escapeHtml(w.name)}" data-ws="${w.id}" data-i="${i}" autocomplete="off">
       <button class="rm" data-wsrm="${w.id}" title="Удалить">×</button>
     </div>`).join('');
+  if (focusId) {
+    const inp = box.querySelector(`input[data-ws="${focusId}"]`);
+    if (inp) { inp.focus(); inp.select(); }
+  }
 }
 
 function saveSettings() {
@@ -879,16 +883,52 @@ function bind() {
   $('#btnCloseSettings').addEventListener('click', () => { $('#settingsModal').hidden = true; });
   $('#btnSaveSettings').addEventListener('click', saveSettings);
   $('#btnAddWorkshop').addEventListener('click', () => {
-    state.workshops.push({ id: uid('w'), name: 'Новый цех' });
+    const w = { id: uid('w'), name: 'Новый цех' };
+    state.workshops.push(w);
     save();
-    renderWorkshopList();
+    renderWorkshopList(w.id);
   });
-  $('#workshopList').addEventListener('click', (e) => {
+
+  const wsBox = $('#workshopList');
+  // имя сохраняется сразу при вводе, чтобы перерисовка списка не теряла правки
+  wsBox.addEventListener('input', (e) => {
+    const inp = e.target.closest('input[data-ws]');
+    if (!inp) return;
+    const w = state.workshops.find(x => x.id === inp.dataset.ws);
+    if (w) { w.name = inp.value; save(); }
+  });
+  wsBox.addEventListener('focusin', (e) => {
+    if (e.target.matches('input[data-ws]')) e.target.select();
+  });
+  wsBox.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches('input[data-ws]')) {
+      e.preventDefault();
+      e.target.blur();
+    }
+  });
+  wsBox.addEventListener('focusout', (e) => {
+    if (!e.target.matches('input[data-ws]')) return;
+    const inp = e.target;
+    const w = state.workshops.find(x => x.id === inp.dataset.ws);
+    if (w) {
+      const v = inp.value.trim();
+      if (v) w.name = v;
+      else inp.value = w.name;   // пустое имя не принимаем
+    }
+    save();
+    renderTable();
+    renderSummary();
+  });
+  wsBox.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-wsrm]');
     if (!b) return;
+    const w = state.workshops.find(x => x.id === b.dataset.wsrm);
+    if (w && !confirm('Удалить цех «' + w.name + '»?')) return;
     state.workshops = state.workshops.filter(w => w.id !== b.dataset.wsrm);
     save();
     renderWorkshopList();
+    renderTable();
+    renderSummary();
   });
 
   // меню «Проект»
